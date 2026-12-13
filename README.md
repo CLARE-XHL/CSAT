@@ -14,62 +14,62 @@ Unlike simple text searches, this API uses a POST JSON body with specific fields
 
 The API validates all incoming requests against the OpenAPI 3.0 specification. Unknown fields (e.g., `"query": "..."`) will return `HTTP 400 INVALID_PARAM`. / API 会根据 OpenAPI 3.0 规范验证所有传入的请求。未知字段（例如 `"query": "..."`）将返回 `HTTP 400 INVALID_PARAM`。
 
-All enum values (e.g., scope, severity) are accepted case-insensitively and normalized to canonical values. / 所有枚举值（例如作用域、严重性）均接受不区分大小写的输入，并被规范化为标准值。
+## 2. Tool Editions / 工具版本说明
 
-## 2. Core Request Parameters / 核心请求参数
+This repository provides two batch scripts tailored for different testing purposes: / 本仓库提供两个批处理脚本，针对不同的测试目的：
 
-### 2.1 Direct Search / 直接搜索
+| Script / 脚本 | Purpose / 用途 | Output Size / 输出大小 | Use Case / 适用场景 |
+| :--- | :--- | :--- | :--- |
+| **`Basic.bat`** | Quick schema validation and response checking. / 快速模式验证与响应检查。 | Small (~ KB) / 小 | Daily basic smoke tests. / 日常基础冒烟测试。 |
+| **`FULL.bat`** | Full payload stress testing and data analysis. / 全量负载压测与数据分析。 | **Large (~ 234 KB)** / 大 | Analyzing payload bloat, testing downstream parser limits. / 分析负载膨胀，测试下游解析器极限。 |
+
+> **Why two versions?** The `FULL` version captures the complete raw JSON responses without truncation. Since the API defaults to `scope: FULL`, a single query returning 20 records can generate a massive 234KB payload. This is critical for performance testing. / **为什么要两个版本？** `FULL` 版本不截断，会保存完整的原始 JSON 响应。由于 API 默认 `scope` 为 `FULL`，单次查询 20 条记录就能生成高达 234KB 的庞大负载。这对于性能测试至关重要。
+
+## 3. Core Request Parameters / 核心请求参数
+
+### 3.1 Direct Search / 直接搜索
 
 - **`cveIds`**: A comma-separated list of CVE IDs (max 100 IDs). / 以逗号分隔的 CVE 编号列表（最多 100 个）。
 - **`keywordSearch`**: Searches description text (max 512 chars, 64 terms). / 搜索描述文本（最多 512 个字符，64 个词）。
 - **`keywordExactMatch`**: Boolean. If true, uses an analyzed phrase query instead of prefix matching. / 布尔值。如果为 true，则使用分析的短语查询而不是前缀匹配。
 - **`cweIds`**: Comma-separated CWE IDs (e.g., `CWE-79,CWE-89`). / 以逗号分隔的 CWE 编号（例如 `CWE-79,CWE-89`）。
 
-### 2.2 Advanced Filters / 高级过滤器
+### 3.2 Advanced Filters & Pagination / 高级过滤器与分页
 
-- **`cvssV2Severity` / `cvssV3Severity` / `cvssV4Severity`**: Filter by qualitative severity (e.g., `CRITICAL`, `HIGH`). / 按定性严重性过滤（例如 `CRITICAL`、`HIGH`）。
-- **`cpeName`**: Filter by exact CPE 2.3 asset name. / 按确切的 CPE 2.3 资产名称过滤。
-- **`knownExploited`**: Boolean. Filters records with a KEV metric (requires `kevDateAddedStartDate` if true). / 布尔值。过滤具有 KEV 指标的记录（若为 true 则需要 `kevDateAddedStartDate`）。
 - **`scope`**: Controls container matching (`FULL`, `CNA_ONLY`, `ADP_ONLY`). Defaults to `FULL`. / 控制容器匹配（`FULL`、`CNA_ONLY`、`ADP_ONLY`）。默认为 `FULL`。
-
-### 2.3 Pagination & Sorting / 分页与排序
-
 - **`resultsPerPage`**: Max 500 records per page. Defaults to 20. / 每页最多 500 条记录。默认为 20。
-- **`pageNumber`**: One-based page number. Defaults to 1. / 从 1 开始的页码。默认为 1。
 - **`sort`**: An object containing `property` (`cveId` or `datePublished`) and `order` (`asc` or `desc`). / 一个包含 `property`（`cveId` 或 `datePublished`）和 `order`（`asc` 或 `desc`）的对象。
 
-## 3. Semantic Post-Filtering / 语义后置过滤
+## 4. Semantic Post-Filtering / 语义后置过滤
 
 Certain filters (e.g., CVSS vectors, CPE matching, and knownExploited searches) use semantic post-filtering. / 某些过滤器（例如 CVSS 向量、CPE 匹配和 knownExploited 搜索）使用语义后置过滤。
 
 This means they evaluate at most 10,000 search candidates, so the returned `totalResults` and pages include only matches found within that bounded candidate set. / 这意味着它们最多评估 10,000 个搜索候选者，因此返回的 `totalResults` 和页面仅包含在该有界候选集内找到的匹配项。
 
-## 4. How to Use the Tool / 如何使用本工具
+## 5. How to Use the Tools / 如何使用本工具
 
-1. Download `CVE_Search_API_Test.bat`. / 下载 `CVE_Search_API_Test.bat`。
-2. Double-click it on a Windows machine (no installation required). / 在 Windows 机器上双击运行（无需安装）。
-3. The script performs five strict tests covering core API behaviors: / 该脚本执行五项严格测试，涵盖核心 API 行为：
+1. Download `Basic.bat` or `FULL.bat` from the repository. / 从仓库下载 `Basic.bat` 或 `FULL.bat`。
+2. Double-click the chosen script on a Windows machine (no installation required). / 在 Windows 机器上双击运行所选脚本（无需安装）。
+3. The scripts perform five strict tests covering core API behaviors: / 脚本将执行五项严格测试，涵盖核心 API 行为：
    - Test 1: Exact CVE ID Search / 测试 1：精确 CVE 编号搜索
    - Test 2: Keyword Search / 测试 2：关键词搜索
    - Test 3: CWE Search / 测试 3：CWE 搜索
    - Test 4: Pagination & Sorting / 测试 4：分页与排序
    - Test 5: Invalid CVE ID (Negative Test) / 测试 5：非法 CVE 编号（反向测试）
-4. All raw JSON responses and HTTP status codes will be saved to `CVE_API_Strict_Test.json`. / 所有原始 JSON 响应和 HTTP 状态码都将保存到 `CVE_API_Strict_Test.json`。
+4. All raw JSON responses and HTTP status codes will be saved to a timestamped `.json` file in the same directory. / 所有原始 JSON 响应和 HTTP 状态码都将保存到同目录下带时间戳的 `.json` 文件中。
 
-## 5. Known Issues / 已知问题
+## 6. Known Issues & Observations / 已知问题与观察
 
-- The official Swagger UI lists a `GET /openapi.json` endpoint, but it returns a 404 error. / 官方 Swagger UI 列出了 `GET /openapi.json` 端点，但它返回 404 错误。
-- The `scope` parameter defaults to `FULL`, which can cause significant JSON payload bloat for high-volume queries due to extensive ADP containers. / `scope` 参数默认为 `FULL`，由于包含大量 ADP 容器，这可能导致大容量查询产生显著的 JSON 负载膨胀。
+- **Missing OpenAPI Endpoint**: The official Swagger UI lists a `GET /openapi.json` endpoint, but it currently returns a 404 error. / **缺失 OpenAPI 端点**：官方 Swagger UI 列出了 `GET /openapi.json` 端点，但目前返回 404 错误。
+- **Payload Bloat (Critical)**: The `scope` parameter defaults to `FULL`. Our tests show that a single query returning 20 records can exceed **234 KB** in payload size due to extensive ADP containers. This causes significant latency (up to 5.7s in basic clients) and memory overhead. / **负载膨胀（严重）**：`scope` 参数默认为 `FULL`。我们的测试表明，由于包含大量 ADP 容器，单次查询 20 条记录的负载大小可超过 **234 KB**。这会导致显著的延迟（在基础客户端中高达 5.7 秒）和内存开销。
 
-## 6. Feedback / 反馈
+## 7. Feedback / 反馈
 
 If you find unexpected behavior, API inconsistencies, unclear errors, or other issues, please open an issue in the official repository: / 如果发现异常行为、API 不一致、错误提示不清晰或其他问题，请在官方仓库提交 Issue：
 
 [https://github.com/CVEProject/CVE-Search-API](https://github.com/CVEProject/CVE-Search-API)
 
-Please do not include internal meeting materials or non-public attachments. / 请勿包含内部会议材料或非公开附件。
-
-## 7. License / 许可证
+## 8. License / 许可证
 
 Licensed under the MIT License. / 采用 MIT 许可证。
 
