@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "baseUrl": "https://search.cve.org",
+    "timestamp": "2026-12-13T10:07:36.835Z",
+    "nodeVersion": "v20.20.2"
+  },
+  "results": [
+    {
+      "testName": "Exact CVE ID Search",
+      "requestPayload": {
+        "cveIds": "CVE-2021-44228"
+      },
+      "httpStatus": 200,
+      "durationMs": 419,
+      "success": true,
+      "error": null,
+      "responseSnippet": "{\"apiVersion\":\"1.0\",\"status\":\"ok\",\"warnings\":[],\"pagination\":{\"page\":1,\"pageSize\":20,\"resultsReturned\":1,\"totalResults\":1,\"totalPages\":1,\"totalIsExact\":true},\"records\":[{\"cveMetadata\":{\"datePublished\":\"2021-12-10T00:00:00.000Z\",\"cveId\":\"CVE-2021-44228\",\"assignerOrgId\":\"f0158376-9dc2-43b6-827c-5f631a4d8d09\",\"state\":\"PUBLISHED\",\"dateReserved\":\"2021-11-26T00:00:00.000Z\",\"assignerShortName\":\"apache\",\"dateUpdated\":\"2025-10-21T23:25:23.121Z\"},\"dataVersion\":\"5.1\",\"dataType\":\"CVE_RECORD\",\"containers\":{\"..."
+    },
+    {
+      "testName": "Keyword Search",
+      "requestPayload": {
+        "keywordSearch": "remote code execution"
+      },
+      "httpStatus": 200,
+      "durationMs": 485,
+      "success": true,
+      "error": null,
+      "responseSnippet": "{\"apiVersion\":\"1.0\",\"status\":\"ok\",\"warnings\":[],\"pagination\":{\"page\":1,\"pageSize\":20,\"resultsReturned\":20,\"totalResults\":13427,\"totalPages\":672,\"totalIsExact\":true},\"records\":[{\"cveMetadata\":{\"datePublished\":\"1999-09-29T04:00:00.000Z\",\"assignerOrgId\":\"8254265b-2729-46b6-b9e3-3dfca2d5bfca\",\"cveId\":\"CVE-1999-0244\",\"state\":\"PUBLISHED\",\"dateReserved\":\"1999-06-07T00:00:00.000Z\",\"assignerShortName\":\"mitre\",\"dateUpdated\":\"2024-08-01T16:34:51.546Z\"},\"dataVersion\":\"5.1\",\"dataType\":\"CVE_RECORD\",\"container..."
+    },
+    {
+      "testName": "CWE Search",
+      "requestPayload": {
+        "cweIds": "CWE-79,CWE-89"
+      },
+      "httpStatus": 200,
+      "durationMs": 141,
+      "success": true,
+      "error": null,
+      "responseSnippet": "{\"apiVersion\":\"1.0\",\"status\":\"ok\",\"warnings\":[],\"pagination\":{\"page\":1,\"pageSize\":20,\"resultsReturned\":20,\"totalResults\":46852,\"totalPages\":2343,\"totalIsExact\":true},\"records\":[{\"cveMetadata\":{\"datePublished\":\"2005-12-19T11:00:00.000Z\",\"assignerOrgId\":\"8254265b-2729-46b6-b9e3-3dfca2d5bfca\",\"cveId\":\"CVE-2005-4349\",\"state\":\"PUBLISHED\",\"dateReserved\":\"2005-12-19T00:00:00.000Z\",\"assignerShortName\":\"mitre\",\"dateUpdated\":\"2025-01-16T19:49:37.380Z\"},\"dataVersion\":\"5.1\",\"dataType\":\"CVE_RECORD\",\"containe..."
+    },
+    {
+      "testName": "Pagination & Sorting",
+      "requestPayload": {
+        "keywordSearch": "buffer overflow",
+        "resultsPerPage": 5,
+        "sort": {
+          "property": "datePublished",
+          "order": "desc"
+        }
+      },
+      "httpStatus": 200,
+      "durationMs": 87,
+      "success": true,
+      "error": null,
+      "responseSnippet": "{\"apiVersion\":\"1.0\",\"status\":\"ok\",\"warnings\":[],\"pagination\":{\"page\":1,\"pageSize\":5,\"resultsReturned\":5,\"totalResults\":23675,\"totalPages\":4735,\"totalIsExact\":true},\"records\":[{\"cveMetadata\":{\"datePublished\":\"2026-12-13T05:30:15.131Z\",\"cveId\":\"CVE-2026-150620\",\"assignerOrgId\":\"1af790b2-7ee1-4545-860a-a788eba489b5\",\"state\":\"PUBLISHED\",\"dateReserved\":\"2026-12-12T08:11:29.682Z\",\"assignerShortName\":\"VulDB\",\"dateUpdated\":\"2026-12-13T05:30:15.131Z\"},\"dataVersion\":\"5.2\",\"dataType\":\"CVE_RECORD\",\"containe..."
+    },
+    {
+      "testName": "Invalid CVE ID format (Negative Test)",
+      "requestPayload": {
+        "cveIds": "NOT-A-CVE"
+      },
+      "httpStatus": 400,
+      "durationMs": 69,
+      "success": false,
+      "error": null,
+      "responseSnippet": "{\"error\":\"CVE_IDS_FORMAT\",\"message\":\"The cveIds parameter must be a comma-separated list of CVE IDs.\"}..."
+    }
+  ]
+}
